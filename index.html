@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dòng Chảy Lịch Sử – Trang chủ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Palatino Linotype', serif;
+            background: #f5f5f5;
+            scroll-behavior: smooth;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            position: relative;
+            height: 400px;
+            color: white;
+            overflow: hidden;
+        }
+        header video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(50%);
+            z-index: 1;
+        }
+        .logo-home {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            width: 60px;
+            height: auto;
+            opacity: 0.9;
+            cursor: pointer;
+            z-index: 10;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .logo-home:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        
+        /* --- NAV CONTAINER – MENU GIỮA + USER MENU PHẢI --- */
+        nav {
+            position: absolute;
+            top: 30px;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            z-index: 100;
+        }
+
+        /* Menu giữa */
+        .nav-center {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            padding: 8px 0;
+            transition: 0.3s;
+            position: relative;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Hiệu ứng gạch chân */
+        .nav-center a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #ffd700;
+            transition: width 0.3s;
+        }
+        .nav-center a:hover::after,
+        .nav-center a.active::after {
+            width: 100%;
+        }
+        .nav-center a.active {
+            color: #ffd700;
+        }
+
+        /* User Menu bên phải */
+        .user-menu-container {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+        }
+
+        .user-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid #ffd700;
+            color: white;
+            padding: 8px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            cursor: pointer;
+            font-size: 1em;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .user-btn:hover {
+            background: #ffd700;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(255,215,0,0.4);
+        }
+
+        .admin-badge {
+            background: #ff3333;
+            color: white;
+            font-size: 0.7em;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: rgba(42, 42, 42, 0.95);
+            backdrop-filter: blur(10px);
+            min-width: 200px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+            z-index: 1001;
+            border: 1px solid rgba(201, 178, 110, 0.3);
+        }
+
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            color: #f8f8f8;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dropdown-menu a:hover {
+            background: rgba(201, 178, 110, 0.2);
+            color: #d4c08a;
+        }
+
+        .dropdown-menu a:last-child {
+            border-bottom: none;
+            color: #ff6b6b;
+        }
+
+        .dropdown-menu a:last-child:hover {
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        /* Responsive cho dropdown */
+        @media (max-width: 992px) {
+            .user-menu-container {
+                right: 20px;
+            }
+            
+            .dropdown-menu {
+                right: 50%;
+                transform: translateX(50%);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .user-btn {
+                padding: 6px 15px;
+                font-size: 0.9em;
+            }
+        }
+        
+        .header-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            width: 90%;
+        }
+        .header-content h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.8);
+            letter-spacing: 3px;
+            font-weight: 700;
+        }
+        .header-content p {
+            font-size: 1.3em;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.8);
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+        #soundBtn {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            z-index: 10;
+            padding: 8px 12px;
+            color: rgb(3, 1, 1);
+            border: none;
+            background: none;
+            cursor: pointer;
+        }
+
+        /* Content */
+        .content {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .content h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 2em;
+            border-left: 5px solid #2a5298;
+            padding-left: 15px;
+        }
+        .content p {
+            line-height: 1.8;
+            color: #444;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        /* Footer  */
+        footer {
+        position: relative;
+        width: 100%;
+        background: #555555;
+        min-height: 100px;
+        padding: 20px 50px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        margin-top: auto; 
+        }
+
+        .waves {
+            position: absolute;
+            top: -100px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            overflow: hidden;
+        }
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="%23555555" d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z"/></svg>');
+            background-size: 1000px 100px;
+            transform: scaleY(-1);
+        }
+        .wave#wave1 
+        { 
+            z-index: 1000; 
+            opacity: 1; 
+            bottom: 0; 
+            animation: animateWave 4s linear infinite; 
+        }
+        .wave#wave2 
+        { 
+            z-index: 999; 
+            opacity: 0.5; 
+            bottom: 10px; 
+            animation: animateWave_02 4s linear infinite; 
+        }
+        .wave#wave3 
+        { 
+            z-index: 1000; 
+            opacity: 0.2; 
+            bottom: 15px; 
+            animation: animateWave 3s linear infinite; 
+        }
+        .wave#wave4 
+        { 
+            z-index: 999; 
+            opacity: 0.7; 
+            bottom: 20px; 
+            animation: animateWave_02 3s linear infinite; 
+        }
+        @keyframes 
+        animateWave 
+        { 0% 
+        { 
+                background-position-x: 1000px; 
+        } 
+        100% 
+        { 
+            background-position-x: 0px; 
+        } 
+        }
+        @keyframes animateWave_02 
+        { 0% 
+        { 
+        background-position-x: 0px; 
+        } 100% 
+        { 
+            background-position-x: 1000px; 
+        } 
+        }
+        .social_icon, .menu 
+        { 
+            position: relative; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            margin: 10px 0; 
+            flex-wrap: wrap;
+            z-index: 1;
+            padding: 0; 
+        }
+        .social_icon li, .menu li 
+        { 
+            list-style: none; 
+        }
+        .social_icon li a 
+        { 
+        font-size: 2em; 
+        color: #fff; 
+        margin: 0 10px; 
+        display: inline-block; 
+        transition: 0.5s; 
+        }
+        .social_icon li a:hover 
+        { 
+        transform: translateY(-10px); 
+        }
+        .menu li a 
+        { 
+            font-size: 1.2em; 
+            color: #fff; 
+            margin: 0 10px; 
+            display: inline-block; 
+            text-decoration: none; 
+            opacity: 0.75; 
+        }
+        .menu li a:hover 
+        { 
+            opacity: 1; 
+        }
+        footer p 
+        { 
+        color: #fff; 
+        text-align: center; 
+        margin-top: 15px; 
+        margin-bottom: 10px; 
+        font-size: 1.1em; 
+        z-index: 1; 
+        }
+        
+     
+      
+      
+
+        .intro-section {
+            background-color: #f7f7f7; 
+            padding: 80px 0; 
+            overflow: hidden; 
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px; 
+            
+            display: flex;
+            align-items: center;
+            gap: 60px; 
+            position: relative;
+        }
+
+       
+        .text-col {
+            flex: 1.2; 
+        }
+        .text-col h3 {
+            font-family:Verdana, Geneva, Tahoma, sans-serif ; 
+            font-size: 30px;
+            font-weight: bold;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        .text-col h2 {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2F2F2F;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+        .text-col p {
+            font-size: 16px;
+            color: #555;
+            line-height:2;
+        }
+
+        /* Cột ảnh */
+        .image-col {
+            flex: 0.8; 
+        }
+
+        /* Phần tử chứa ảnh và các hình trang trí */
+        .artistic-image-block {
+            position: relative; 
+            width: 100%;
+            height: 450px; 
+            margin-right: -40px; 
+        }
+
+        .clipped-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            
+           
+            clip-path: polygon(
+                0% 0%,       
+                100% 0%,     
+                100% 80%,    
+                80% 100%,     
+                0% 100%       
+            );
+        }
+
+        .deco-square {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background-color: #222; 
+            top: -20px; 
+            left: -20px; 
+            z-index: 1; 
+        }
+
+        /* Responsive cho điện thoại */
+        @media (max-width: 992px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .text-col {
+                text-align: center;
+                padding: 40px 20px;
+            }
+            .image-col {
+                width: 80%; 
+                height: 400px;
+                margin-right: 0;
+            }
+            .artistic-image-block {
+                margin: 0;
+                height: 100%;
+            }
+            
+        }
+.features-section {
+    background-color: rgb(215, 210, 210); /* Nền trắng */
+    padding: 80px 0;
+}
+
+.features-section .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: center; /* Căn giữa các cột chữ */
+    align-items: flex-start; /* Giữ các cột chữ không giãn quá cao nếu nội dung ngắn */
+    gap: 30px; /* Giữ khoảng cách giữa 2 cột text */
+}
+
+
+
+
+.features-text-columns {
+   
+   max-width: 700px; 
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 150px;
+}
+
+.feature-item {
+    background-color: transparent; /* Nền trong suốt */
+    padding: 30px 15px; 
+    text-align: center;
+    border-radius: 0; 
+    box-shadow: none; 
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.feature-icon {
+    font-size: 45px;
+    color: #ffd700;
+    margin-bottom: 20px;
+}
+
+.feature-item h3 {
+    font-size: 20px;
+    font-weight: bold;
+    color: #2F2F2F;
+    margin-bottom: 15px;
+}
+
+.feature-item p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #555;
+    margin-bottom: 0;
+}
+
+
+/* Responsive adjustment for small screens */
+@media (max-width: 992px) {
+    .features-section .container {
+        flex-direction: column;
+        align-items: center;
+    }
+    .features-text-columns {
+        grid-template-columns: 1fr; /* 2 cột text xếp chồng lên nhau */
+        width: 100%;
+    }
+    .feature-item {
+        margin-bottom: 20px;
+    }
+}
+/* --- CARD CAROUSEL SECTION --- */
+/* --- FEATURES SECTION --- */
+        .features-section { background-color: white; padding: 80px 0; }
+        .features-section .container { justify-content: center; }
+        .features-text-columns { max-width: 700px; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+        .feature-item { text-align: center; display: flex; flex-direction: column; justify-content: center; }
+        .feature-icon { font-size: 45px; color: #ffd700; margin-bottom: 20px; }
+        .feature-item h3 { font-size: 20px; font-weight: bold; color: #2F2F2F; margin-bottom: 15px; }
+        .feature-item p { font-size: 15px; line-height: 1.7; color: #555; }
+
+        /* --- CAROUSEL SECTION (SLIDER MỚI) --- */
+.history-carousel-section { 
+            padding: 60px 0 100px 0; 
+            background-color: #f9f9f9; 
+            overflow: hidden;
+        }
+        
+        .carousel-container { 
+            max-width: 1300px; /* Mở rộng để chứa nút điều hướng 2 bên */
+            margin: 0 auto; 
+            position: relative; 
+            display: flex; 
+            flex-direction: column; /* Xếp dọc: View -> Dots -> Button */
+            align-items: center;
+        }
+        
+        /* Khung nhìn chính: 3 thẻ */
+        .carousel-view { 
+            width: 960px; /* 3 thẻ x 300 + 2 gap x 30 */
+            overflow: hidden; 
+            padding: 40px 10px; 
+            position: relative;
+        }
+
+        .card-track { 
+            display: flex; 
+            gap: 30px; 
+            transition: transform 0.5s ease-in-out; 
+        }
+
+        .card-item { 
+            flex: 0 0 300px; 
+            background-color: white; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+            cursor: pointer;
+            opacity: 0.6;
+            transform: scale(0.9);
+        }
+
+        /* Thẻ Active */
+        .card-item.active-card {
+            opacity: 1;
+            transform: scale(1.05); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        .card-image-box img 
+        { 
+            width: 100%; 
+            height: 220px; 
+            object-fit: cover; 
+            border-top-left-radius: 20px; 
+            border-top-right-radius: 20px; }
+        .card-content-box 
+        { 
+            padding: 20px; 
+        }
+        .card-location 
+        { 
+            font-size: 12px; 
+            color: #888; 
+            margin-bottom: 5px; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+        }
+        .card-title 
+        { 
+            font-size: 18px; 
+            margin-bottom: 10px; 
+            color: #333; 
+        }
+        .card-description 
+        { 
+            font-size: 13px; 
+            color: #666; 
+            line-height: 1.5; 
+        }
+
+        /* Nút Điều Hướng: Đặt ở 2 bên hông */
+        .carousel-btn {
+            position: absolute;
+            top: 40%; 
+            transform: translateY(-50%);
+            background: white;
+            border-radius: 50%;
+            width: 50px; height: 50px;
+            font-size: 20px; border: none;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 100;
+            transition: 0.3s;
+            color: #333;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .carousel-btn:hover 
+        { 
+            background: #6e6e6a; 
+            color: white; 
+            transform: translateY(-50%) scale(1.1); 
+        }
+        
+        /* Vị trí nút */
+        #btnPrev { left: 20px; } 
+        #btnNext { right: 20px; }
+
+        /* Dots: Ở dưới thẻ */
+        .carousel-nav-dots { 
+            display: flex; 
+            gap: 10px; 
+            margin-top: 10px; /* Khoảng cách với thẻ */
+            margin-bottom: 30px; /* Khoảng cách với nút Khám Phá */
+        }
+        .dot { width: 10px; height: 10px; background: #ccc; border-radius: 50%; cursor: pointer; transition: 0.3s; }
+        .dot.active { background: #3586ff; transform: scale(1.2); }
+        
+        /* Nút Khám Phá: Ở dưới cùng */
+        .cta-button { 
+            padding: 12px 30px; 
+            background: #5d5d5c; color: white; 
+            text-decoration: none; border-radius: 30px; 
+            font-weight: bold; 
+            transition: 0.3s; 
+        }
+        .cta-button:hover { background: #a9bc31; }
+    </style>
+</head>
+
+<body>
+
+   <header>
+    <a href="intro.html">
+        <img src="logo.png" class="logo-home" alt="Trang chủ">
+    </a>
+    <video id="introVideo" autoplay muted loop> <source src="intro.mp4" type="video/mp4">
+    </video>
+    <button id="soundBtn">🔊</button>
+    
+    <nav>
+        <div class="nav-center">
+            <a href="index.html" class="active">Trang chủ</a>
+            <a href="khampha.html">Khám phá</a>
+            <a href="tailieu.html">Tài liệu</a>
+            <a href="quiz.html">Quiz</a>
+            <a href="timeline.html">Timeline</a>
+        </div>
+
+        <!-- User Menu sẽ được thêm bằng JavaScript -->
+        <div class="user-menu-container" id="userMenuContainer">
+            <a href="dangnhap.html" class="user-btn">
+                <i class="fas fa-user-circle"></i> Đăng nhập
+            </a>
+        </div>
+    </nav>
+
+    <div class="header-content">
+        <h1>DÒNG CHẢY LỊCH SỬ VIỆT NAM</h1>
+        <p>Khám phá lịch sử dân tộc qua dòng thời gian</p>
+    </div>
+</header>
+    <section class="intro-section" id="gioi-thieu-du-an">
+        <div class="container">
+            
+            <div class="text-col">
+                <h3>CHÀO MỪNG BẠN ĐẾN VỚI</h3>
+                <h2>"Ký Ức Một Thời – Theo Dòng Thời Gian Việt"</h2>
+                <p>"Dòng Chảy Lịch Sử Việt Nam" được xây dựng như một hành trình ngược dòng thời gian, nơi mỗi sự kiện – mỗi nhân vật – mỗi cột mốc đều được tái hiện sống động. Chúng tôi mong muốn tạo ra một không gian giúp người Việt, đặc biệt là thế hệ trẻ, hiểu hơn về cội nguồn, tự hào hơn về lịch sử dân tộc và gìn giữ những giá trị không phai mờ cùng năm tháng.</p>
+            </div>
+
+            <div class="image-col">
+                <div class="artistic-image-block">
+                    <img src="gioithieu/gioithieu1.jpg" alt="Ảnh Giới Thiệu" class="clipped-photo">
+                    <div class="deco-square"></div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+   <section class="features-section">
+    <div class="container">
+        
+        <div class="features-text-columns">
+            
+            <div class="feature-item">
+                <i class="fas fa-scroll feature-icon"></i>
+                <h3>Sứ mệnh</h3>
+                <p>Sứ mệnh của Dòng Chảy Lịch Sử là bảo tồn di sản Việt Nam thông qua công nghệ số, biến các tư liệu khô khan thành trải nghiệm tương tác, dễ tiếp cận cho mọi thế hệ.</p>
+            </div>
+            
+            <div class="feature-item">
+                <i class="fas fa-map-marked-alt feature-icon"></i>
+                <h3>Trải nghiệm</h3>
+                <p>Mỗi chuyến đi ảo tại đây đều được thiết kế để kết nối người dùng với quá khứ. Khám phá các mốc thời gian, bản đồ tương tác và câu chuyện hậu trường chưa từng được công bố.</p>
+            </div>
+            
+        </div>
+
+    </div>
+   </section>
+<section class="history-carousel-section">
+        <div class="carousel-container">
+            
+            <button id="btnPrev" class="carousel-btn"><i class="fas fa-chevron-left"></i></button>
+            <button id="btnNext" class="carousel-btn"><i class="fas fa-chevron-right"></i></button>
+
+            <div class="carousel-view">
+                <div class="card-track" id="cardTrack">
+                    
+                    <div class="card-item">
+                        <div class="card-image-box"><img src="gioithieu/gioithieu2.jpg" alt="Văn Lang"></div>
+                        <div class="card-content-box">
+                            <p class="card-location">KHỞI THỦY</p>
+                            <h3 class="card-title">VĂN LANG – ÂU LẠC</h3>
+                            <p class="card-description">Giai đoạn hình thành nhà nước sơ khai của người Việt cổ.</p>
+                        </div>
+                    </div>
+
+                    <div class="card-item">
+                        <div class="card-image-box"><img src="gioithieu/gioithieu3.jpg" alt="Nhà Lý"></div>
+                        <div class="card-content-box">
+                            <p class="card-location">THĂNG LONG</p>
+                            <h3 class="card-title">ĐẠI VIỆT THỜI LÝ</h3>
+                            <p class="card-description">Đánh dấu thời kỳ độc lập, tự chủ và phát triển rực rỡ.</p>
+                        </div>
+                    </div>
+
+                    <div class="card-item">
+                        <div class="card-image-box"><img src="gioithieu/gioithieu4.jpg" alt="Nhà Lê"></div>
+                        <div class="card-content-box">
+                            
+                            <p class="card-location">PHỤC HƯNG</p>
+                            <h3 class="card-title">TRIỀU ĐẠI LÊ SƠ</h3>
+                            <p class="card-description">Thời kỳ hoàng kim của chế độ phong kiến tập quyền.</p>
+                        </div>
+                    </div>
+
+                    <div class="card-item">
+                        <div class="card-image-box"><img src="gioithieu/gioithieu5.jpg" alt="Hiện đại"></div>
+                        <div class="card-content-box">
+                            
+                            <p class="card-location">ĐỘC LẬP</p>
+                            <h3 class="card-title">CÁCH MẠNG TÁM</h3>
+                            <p class="card-description">Sự kiện chấm dứt ách thống trị thực dân phong kiến.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card-item">
+                        <div class="card-image-box"><img src="gioithieu/gioithieu6.jpg" alt="Nhà Nguyễn"></div>
+                        <div class="card-content-box">
+                            
+                            <p class="card-location">CỐ ĐÔ</p>
+                            <h3 class="card-title">TRIỀU ĐẠI NHÀ NGUYỄN</h3>
+                            <p class="card-description">Triều đại phong kiến cuối cùng, để lại nhiều di sản kiến trúc đồ sộ.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="carousel-nav-dots" id="carouselDots"></div>
+            
+            <a href="khampha.html" class="cta-button">KHÁM PHÁ NGAY</a>
+        </div>
+    </section>
+
+    <!-- Script cho âm thanh video -->
+    <script>
+        const video = document.getElementById("introVideo");
+        const btn = document.getElementById("soundBtn");
+
+        btn.onclick = () => {
+            if (video.muted) {
+                video.muted = false;
+                btn.textContent = "🔊"; 
+            } else {
+                video.muted = true;
+                btn.textContent = "🔇"; 
+            }
+        };
+    </script>
+
+    <!-- Script cho carousel -->
+    <script>
+        const track = document.getElementById('cardTrack');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const dotsContainer = document.getElementById('carouselDots');
+
+        const cardWidth = 300;
+        const gap = 30;
+        const moveDistance = cardWidth + gap;
+
+        // Lấy danh sách thẻ gốc ban đầu
+        let originalCards = Array.from(track.children);
+        const originalTotalCards = originalCards.length;
+        const visibleCards = 3; // Số lượng thẻ hiển thị
+
+        let currentIndex = 0;
+        let isAnimating = false;
+        let autoPlayInterval;
+
+        // --- 1. TẠO DOTS ---
+        for (let i = 0; i < originalTotalCards; i++) {
+            const dot = document.createElement('span');
+            dot.classList.add('dot');
+            if (i === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => {
+                const targetIndex = visibleCards + i;
+                jumpToSlide(targetIndex);
+                resetAutoPlay();
+            });
+            dotsContainer.appendChild(dot);
+        }
+        const dots = document.querySelectorAll('.dot');
+
+        // --- 2. SETUP CAROUSEL VÔ HẠN ---
+        function setupInfiniteCarousel() {
+            // Clone các thẻ cuối đưa lên đầu
+            for (let i = 0; i < visibleCards; i++) {
+                const clone = originalCards[originalTotalCards - 1 - i].cloneNode(true);
+                track.prepend(clone);
+            }
+            // Clone các thẻ đầu đưa xuống cuối
+            for (let i = 0; i < visibleCards; i++) {
+                const clone = originalCards[i].cloneNode(true);
+                track.appendChild(clone);
+            }
+
+            const allCards = Array.from(track.children);
+
+            // Đặt vị trí ban đầu
+            track.style.transition = 'none';
+            track.style.transform = `translateX(-${visibleCards * moveDistance}px)`;
+
+            currentIndex = visibleCards;
+            updateActiveCard();
+        }
+
+        // --- 3. CẬP NHẬT TRẠNG THÁI ACTIVE ---
+        function updateActiveCard() {
+            const allCards = Array.from(track.children);
+            allCards.forEach((card, index) => {
+                card.classList.remove('active-card');
+                if (index === currentIndex + 1) {
+                    card.classList.add('active-card');
+                }
+            });
+
+            let realIndex = (currentIndex - visibleCards) % originalTotalCards;
+            if (realIndex < 0) realIndex += originalTotalCards;
+
+            dots.forEach(d => d.classList.remove('active'));
+            if (dots[realIndex]) dots[realIndex].classList.add('active');
+        }
+
+        function jumpToSlide(index) {
+            currentIndex = index;
+            track.style.transition = 'transform 0.5s ease-in-out';
+            track.style.transform = `translateX(-${currentIndex * moveDistance}px)`;
+            updateActiveCard();
+        }
+
+        function moveNext() {
+            if (isAnimating) return;
+            isAnimating = true;
+            currentIndex++;
+            track.style.transition = 'transform 0.5s ease-in-out';
+            track.style.transform = `translateX(-${currentIndex * moveDistance}px)`;
+            updateActiveCard();
+            
+            setTimeout(() => {
+                if (currentIndex >= originalTotalCards + visibleCards) {
+                    track.style.transition = 'none';
+                    currentIndex = visibleCards;
+                    track.style.transform = `translateX(-${currentIndex * moveDistance}px)`;
+                    updateActiveCard();
+                }
+                isAnimating = false;
+            }, 500);
+        }
+
+        function movePrev() {
+            if (isAnimating) return;
+            isAnimating = true;
+            currentIndex--;
+            track.style.transition = 'transform 0.5s ease-in-out';
+            track.style.transform = `translateX(-${currentIndex * moveDistance}px)`;
+            updateActiveCard();
+
+            setTimeout(() => {
+                if (currentIndex < visibleCards) {
+                    track.style.transition = 'none';
+                    currentIndex = originalTotalCards + visibleCards - 1;
+                    track.style.transform = `translateX(-${currentIndex * moveDistance}px)`;
+                    updateActiveCard();
+                }
+                isAnimating = false;
+            }, 500);
+        }
+
+        function startAutoPlay() {
+            clearInterval(autoPlayInterval);
+            autoPlayInterval = setInterval(moveNext, 3000);
+        }
+
+        function resetAutoPlay() {
+            clearInterval(autoPlayInterval);
+            startAutoPlay();
+        }
+
+        btnNext.addEventListener('click', () => { moveNext(); resetAutoPlay(); });
+        btnPrev.addEventListener('click', () => { movePrev(); resetAutoPlay(); });
+
+        // Khởi tạo
+        setupInfiniteCarousel();
+        startAutoPlay();
+    </script>
+
+    <!-- Script cho User Menu -->
+   <script>
+function initUserMenu() {
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    const userMenuContainer = document.getElementById('userMenuContainer');
+
+    if (isLoggedIn !== 'true') {
+        userMenuContainer.innerHTML = `
+            <a href="dangnhap.html" class="user-btn">
+                <i class="fas fa-user-circle"></i> Đăng nhập
+            </a>
+        `;
+        return;
+    }
+
+    const displayName = localStorage.getItem('fullName') 
+                        || localStorage.getItem('userName') 
+                        || 'Người dùng';
+
+    const userRole = localStorage.getItem('userRole');
+
+    let menuItems = "";
+
+    if (userRole === "admin") {
+        menuItems = `
+            <a href="admin.html">
+                <i class="fas fa-user-shield"></i> Trang quản trị
+            </a>
+        `;
+    } else {
+        menuItems = `
+            <a href="user.html">
+                <i class="fas fa-user"></i> Trang cá nhân
+            </a>
+        `;
+    }
+
+    // Luôn thêm nút đăng xuất
+    menuItems += `
+        <a href="#" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </a>
+    `;
+
+    // Tạo HTML
+    userMenuContainer.innerHTML = `
+        <div class="user-menu-container">
+            <button class="user-btn" id="userMenuBtn">
+                <i class="fas fa-user-circle"></i> 
+                ${displayName}
+                ${userRole === "admin" ? '<span class="admin-badge">ADMIN</span>' : ""}
+                <i class="fas fa-caret-down" style="margin-left: 5px;"></i>
+            </button>
+
+            <div class="dropdown-menu" id="dropdownMenu">
+                ${menuItems}
+            </div>
+        </div>
+    `;
+
+    // Xử lý dropdown
+    const userMenuBtn = document.getElementById("userMenuBtn");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+
+    userMenuBtn.onclick = (e) => {
+        e.stopPropagation();
+        dropdownMenu.classList.toggle("show");
+    };
+
+    document.onclick = () => dropdownMenu.classList.remove("show");
+
+    // Đăng xuất
+    const logoutBtn = document.getElementById("logoutBtn");
+    logoutBtn.onclick = function (e) {
+        e.preventDefault();
+        if (confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            localStorage.clear();
+            window.location.href = "index.html";
+        }
+    };
+}
+
+document.addEventListener("DOMContentLoaded", initUserMenu);
+</script>
+
+
+    <footer>
+        <div class="waves">
+            <div class="wave" id="wave1"></div>
+            <div class="wave" id="wave2"></div>
+            <div class="wave" id="wave3"></div>
+            <div class="wave" id="wave4"></div>
+        </div>
+
+        <ul class="social_icon">
+            <li><a href="https://www.facebook.com/tttnhj">
+                <i class="fab fa-facebook-f"></i>
+            </a></li>
+            <li><a href="https://www.instagram.com/wopt.hdsuwdk?igsh=MWV0Y2hra3B1dGZ5dQ%3D%3D&utm_source=qr">
+                <i class="fab fa-instagram"></i>
+            </a></li>
+        </ul>
+
+        <ul class="menu">
+            <li><a href="#">Trang chủ</a></li>
+            <li><a href="#gioi-thieu-du-an">Giới thiệu</a></li>
+            <li><a href="#">Đội ngũ</a></li>
+            <li><a href="#">Liên hệ</a></li>
+        </ul>
+        
+        <p>©2025 | Bản quyền thuộc về TechTrek</p>
+    </footer>
+
+</body>
+</html>

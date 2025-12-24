@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - Dòng Chảy Lịch Sử</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+    /* =========================================
+       1. CẤU TRÚC CƠ BẢN & BACKGROUND
+       ========================================= */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Palatino Linotype', serif;
+        background: #f5f5f5;
+        scroll-behavior: smooth;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        position: relative;
+    }
+
+    /* Background cố định */
+    .full-page-background {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('assets/images/dnhap.jpg'); 
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        z-index: -2;
+    }
+
+    .full-page-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: -1;
+    }
+
+    /* =========================================
+       2. HEADER
+       ========================================= */
+    header {
+        position: relative;
+        padding: 20px 0;
+        background: transparent;
+        z-index: 100;
+        width: 100%;
+    }
+
+    .header-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+    }
+
+    /* --- Logo (Trái) --- */
+    .logo-home {
+        width: 60px;
+        height: auto;
+        opacity: 0.9;
+        cursor: pointer;
+        transition: opacity 0.3s, transform 0.3s;
+        position: relative;
+        z-index: 2;
+        filter: brightness(1.2);
+    }
+
+    .logo-home:hover {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+
+    /* --- Menu (Giữa tuyệt đối) --- */
+    nav {
+        display: flex;
+        gap: 25px;
+        align-items: center;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1;
+    }
+
+    nav a {
+        color: #f8f8f8;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1em;
+        padding: 8px 0;
+        transition: all 0.3s ease;
+        position: relative;
+        white-space: nowrap;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    nav a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: #c9b26e;
+        transition: width 0.3s ease;
+    }
+
+    nav a:hover::after,
+    nav a.active::after {
+        width: 100%;
+    }
+
+    nav a.active {
+        color: #d4c08a;
+    }
+
+    /* =========================================
+       3. PHẦN FORM LOGIN
+       ========================================= */
+    .login-section {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 60px 20px 120px;
+        flex-grow: 1;
+        min-height: calc(100vh - 200px);
+        z-index: 10;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: 500px;
+        background: rgba(42, 42, 42, 0.85);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 20px;
+        padding: 50px 40px;
+        border: 1px solid rgba(201, 178, 110, 0.3);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        text-align: center;
+        position: relative;
+        z-index: 20;
+    }
+
+    .login-title {
+        font-size: 36px;
+        font-weight: bold;
+        color: #f8f8f8;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .login-subtitle {
+        font-size: 16px;
+        color: rgba(248, 248, 248, 0.9);
+        margin-bottom: 35px;
+        font-weight: 300;
+    }
+
+    /* Phân biệt loại tài khoản */
+    .account-type {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .account-type label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        color: rgba(248, 248, 248, 0.8);
+        font-weight: 500;
+        padding: 8px 15px;
+        border-radius: 20px;
+        transition: all 0.3s;
+    }
+
+    .account-type input[type="radio"] {
+        display: none;
+    }
+
+    .account-type label:hover {
+        background: rgba(201, 178, 110, 0.1);
+    }
+
+    .account-type input[type="radio"]:checked + label {
+        background: rgba(201, 178, 110, 0.25);
+        color: #c9b26e;
+        border: 1px solid #c9b26e;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #d4c08a;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 15px 20px;
+        background: rgba(248, 248, 248, 0.1);
+        border: 1px solid rgba(201, 178, 110, 0.3);
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.3s;
+        color: #f8f8f8;
+    }
+
+    .form-control::placeholder {
+        color: rgba(248, 248, 248, 0.6);
+    }
+
+    .form-control:focus {
+        border-color: rgba(201, 178, 110, 0.8);
+        outline: none;
+        background: rgba(248, 248, 248, 0.15);
+        box-shadow: 0 0 10px rgba(201, 178, 110, 0.3);
+    }
+    
+    .login-button:disabled {
+        background: #666;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    /* Các tùy chọn nhớ mật khẩu/quên mật khẩu */
+    .form-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .remember-me {
+        display: flex;
+        align-items: center;
+    }
+
+    .remember-me input {
+        margin-right: 10px;
+        transform: scale(1.2);
+        cursor: pointer;
+        accent-color: #c9b26e;
+    }
+
+    .remember-me label {
+        color: rgba(248, 248, 248, 0.9);
+        margin-bottom: 0;
+        font-size: 14px;
+        text-transform: none;
+        letter-spacing: 0;
+        cursor: pointer;
+    }
+
+    .forgot-password {
+        color: #c9b26e;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 14px;
+        transition: color 0.3s;
+    }
+
+    .forgot-password:hover {
+        color: #d4c08a;
+        text-decoration: underline;
+    }
+
+    .login-button {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(to right, #c9b26e, #d4c08a);
+        color: #2a2a2a;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 25px;
+        margin-top: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .login-button:hover {
+        background: linear-gradient(to right, #d4c08a, #e0cf9b);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(201, 178, 110, 0.4);
+    }
+
+    .register-link {
+        text-align: center;
+        color: rgba(248, 248, 248, 0.8);
+        font-size: 14px;
+    }
+
+    .register-link a {
+        color: #c9b26e;
+        text-decoration: none;
+        font-weight: 600;
+        margin-left: 5px;
+        transition: color 0.3s;
+    }
+
+    .register-link a:hover {
+        color: #d4c08a;
+        text-decoration: underline;
+    }
+
+    /* =========================================
+       4. FOOTER & HIỆU ỨNG SÓNG
+       ========================================= */
+    footer {
+        position: relative;
+        width: 100%;
+        background: rgba(42, 42, 42, 0.9);
+        min-height: 80px;
+        padding: 20px 50px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        margin-top: auto;
+        backdrop-filter: blur(10px);
+        z-index: 5;
+    }
+
+    .waves {
+        position: absolute;
+        top: -80px;
+        left: 0;
+        width: 100%;
+        height: 80px;
+        overflow: hidden;
+        z-index: 4;
+    }
+
+    .wave {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 80px;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="%232a2a2a" d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z"/></svg>');
+        background-size: 1000px 80px;
+        transform: scaleY(-1);
+    }
+
+    .wave#wave1 { z-index: 1000; opacity: 1; bottom: 0; animation: animateWave 4s linear infinite; }
+    .wave#wave2 { z-index: 999; opacity: 0.5; bottom: 8px; animation: animateWave_02 4s linear infinite; }
+    .wave#wave3 { z-index: 1000; opacity: 0.2; bottom: 12px; animation: animateWave 3s linear infinite; }
+    .wave#wave4 { z-index: 999; opacity: 0.7; bottom: 16px; animation: animateWave_02 3s linear infinite; }
+
+    @keyframes animateWave {
+        0% { background-position-x: 1000px; }
+        100% { background-position-x: 0px; }
+    }
+
+    @keyframes animateWave_02 {
+        0% { background-position-x: 0px; }
+        100% { background-position-x: 1000px; }
+    }
+
+    .social_icon, .menu {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 10px 0;
+        flex-wrap: wrap;
+        z-index: 1;
+        padding: 0;
+    }
+
+    .social_icon li, .menu li { list-style: none; }
+    
+    .social_icon li a {
+        font-size: 1.5em;
+        color: #c9b26e;
+        margin: 0 10px;
+        display: inline-block;
+        transition: 0.5s;
+    }
+    
+    .social_icon li a:hover {
+        transform: translateY(-5px);
+        color: #d4c08a;
+    }
+    
+    .menu li a {
+        font-size: 1.1em;
+        color: #f8f8f8;
+        margin: 0 10px;
+        display: inline-block;
+        text-decoration: none;
+        opacity: 0.75;
+        transition: all 0.3s;
+    }
+    
+    .menu li a:hover {
+        opacity: 1;
+        color: #c9b26e;
+    }
+    
+    footer p {
+        color: rgba(248, 248, 248, 0.8);
+        text-align: center;
+        margin-top: 10px;
+        margin-bottom: 5px;
+        font-size: 1em;
+        z-index: 1;
+    }
+
+    /* =========================================
+       5. RESPONSIVE (MOBILE / TABLET)
+       ========================================= */
+    @media (max-width: 992px) {
+        .header-container {
+            flex-direction: column;
+            gap: 15px;
+            padding-bottom: 10px;
+        }
+
+        nav {
+            position: static;
+            transform: none;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .login-container {
+            max-width: 400px;
+            padding: 40px 30px;
+        }
+        
+        .account-type {
+            flex-direction: column;
+            gap: 10px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .login-section {
+            padding: 40px 15px 100px;
+        }
+        
+        .login-container {
+            max-width: 320px;
+            padding: 30px 20px;
+        }
+
+        .login-title {
+            font-size: 28px;
+        }
+
+        nav {
+            gap: 15px;
+        }
+        
+        nav a {
+            font-size: 0.9em;
+        }
+    }
+</style>
+</head>
+
+<body>
+    <div class="full-page-background"></div>
+    <div class="full-page-overlay"></div>
+
+    <header>
+        <div class="header-container">
+            <a href="intro.html">
+                <img src="logo.png" class="logo-home" alt="Trang chủ">
+            </a>
+
+            <nav>
+                <a href="index.html">Trang chủ</a>
+                <a href="khampha.html">Khám phá</a>
+                <a href="#">Quốc sử</a>
+                <a href="#">Tư liệu</a>
+                <a href="#">Bản đồ</a>
+                <a href="#">Timeline</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="login-section">
+        <div class="login-container">
+            <h2 class="login-title">ĐĂNG NHẬP</h2>
+            <p class="login-subtitle">Đăng nhập vào tài khoản của bạn</p>
+            
+            <div class="account-type">
+                <input type="radio" id="user-type" name="account-type" value="user" checked>
+                <label for="user-type">
+                    <i class="fas fa-user"></i> Người dùng
+                </label>
+                
+                <input type="radio" id="admin-type" name="account-type" value="admin">
+                <label for="admin-type">
+                    <i class="fas fa-user-shield"></i> Quản trị viên
+                </label>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="Nhập địa chỉ email của bạn" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" id="password" class="form-control" placeholder="Nhập mật khẩu của bạn" required>
+                </div>
+                
+                <div class="form-options">
+                    <div class="remember-me">
+                        <input type="checkbox" id="remember">
+                        <label for="remember">Nhớ mật khẩu</label>
+                    </div>
+                    <a href="#" class="forgot-password">Quên mật khẩu?</a>
+                </div>
+                
+                <button type="submit" class="login-button" id="loginButton">Đăng nhập</button>
+                
+                <div class="register-link">
+                    <p>Chưa có tài khoản? <a href="dangky.html">Đăng ký ngay</a></p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="waves">
+            <div class="wave" id="wave1"></div>
+            <div class="wave" id="wave2"></div>
+            <div class="wave" id="wave3"></div>
+            <div class="wave" id="wave4"></div>
+        </div>
+
+        <ul class="social_icon">
+            <li><a href="https://www.facebook.com/tttnhj">
+                <i class="fab fa-facebook-f"></i>
+            </a></li>
+            <li><a href="https://www.instagram.com/wopt.hdsuwdk?igsh=MWV0Y2hra3B1dGZ5dQ%3D%3D&utm_source=qr">
+                <i class="fab fa-instagram"></i>
+            </a></li>
+        </ul>
+
+        <ul class="menu">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="#gioi-thieu-du-an">Giới thiệu</a></li>
+            <li><a href="#">Đội ngũ</a></li>
+            <li><a href="#">Liên hệ</a></li>
+        </ul>
+    </footer>
+
+  <script>
+    // HÀM HIỂN THỊ THÔNG BÁO (TOAST)
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: ${type === 'success' ? '#4CAF50' : '#f44336'};
+            color: white;
+            border-radius: 5px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+        `;
+        alertDiv.textContent = message;
+        
+        // Thêm style animation nếu chưa có
+        if (!document.querySelector('style[data-key="slideIn"]')) {
+            const style = document.createElement('style');
+            style.setAttribute('data-key', 'slideIn');
+            style.textContent = `@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }`;
+            document.head.appendChild(style);
+        }
+        
+        document.body.appendChild(alertDiv);
+        setTimeout(() => { alertDiv.remove(); }, 3000);
+    }
+
+    // ===============================================
+    // XỬ LÝ FORM ĐĂNG NHẬP BẰNG AJAX (Fetch API)
+    // ===============================================
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const accountType = document.querySelector('input[name="account-type"]:checked').value;
+        const rememberMe = document.getElementById('remember').checked;
+        const loginButton = document.getElementById('loginButton'); 
+
+        // 1. Kiểm tra thông tin cơ bản
+        if (!email || !password) {
+            showAlert('Vui lòng nhập đầy đủ thông tin đăng nhập!', 'error');
+            return;
+        }
+        
+        // Vô hiệu hóa nút và thêm hiệu ứng loading
+        loginButton.disabled = true;
+        loginButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+
+        // 2. Chuẩn bị dữ liệu
+        const userData = {
+            email: email,
+            password: password,
+            account_type: accountType
+        };
+
+        // 3. Gửi dữ liệu qua Fetch API (AJAX)
+        fetch('api/dangnhap_submit.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(userData),
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Kích hoạt lại nút
+            loginButton.disabled = false;
+            loginButton.innerHTML = 'Đăng nhập';
+
+            // 4. Xử lý phản hồi từ Server
+            if (data.status === 'success') {
+                showAlert(data.message, 'success');
+                
+                // === LƯU TRẠNG THÁI ĐĂNG NHẬP VÀO localStorage ===
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userEmail', email); 
+                
+                // Lưu tên và vai trò
+                localStorage.setItem('userName', data.user_name || data.full_name); 
+                localStorage.setItem('fullName', data.full_name);
+                localStorage.setItem('userRole', data.user_role); 
+                
+                // Xử lý logic "Nhớ mật khẩu"
+                if (rememberMe) {
+                    localStorage.setItem('rememberMe', 'true');
+                } else {
+                    localStorage.removeItem('rememberMe');
+                }
+                
+                localStorage.removeItem('recentlyRegisteredEmail'); 
+
+                // CHỈ CHUYỂN HƯỚNG VỀ TRANG CHỦ (index.html) SAU KHI ĐĂNG NHẬP THÀNH CÔNG
+                setTimeout(() => {
+                    window.location.href = 'index.html'; 
+                }, 1500);
+            } else {
+                showAlert(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            loginButton.disabled = false;
+            loginButton.innerHTML = 'Đăng nhập';
+            showAlert('Lỗi kết nối server. Vui lòng kiểm tra API.', 'error');
+            console.error('Lỗi Fetch:', error);
+        });
+    });
+    
+    // HÀM XỬ LÝ SỰ KIỆN KHÁC (DOMContentLoaded và Quên mật khẩu)
+    window.addEventListener('DOMContentLoaded', function() {
+        const emailInput = document.getElementById('email');
+        const loginButton = document.getElementById('loginButton');
+        
+        // Kích hoạt nút đăng nhập (Khắc phục lỗi vô hiệu hóa)
+        loginButton.disabled = false;
+        loginButton.innerHTML = 'Đăng nhập';
+        
+        // 1. Tự động điền email sau khi đăng ký (Tối ưu UX)
+        const recentlyRegisteredEmail = localStorage.getItem('recentlyRegisteredEmail');
+        if (recentlyRegisteredEmail && emailInput.value === '') {
+            emailInput.value = recentlyRegisteredEmail;
+            localStorage.removeItem('recentlyRegisteredEmail'); // Xóa sau khi đã điền
+        }
+        
+        // 2. Tự động điền thông tin đã lưu (nếu có check "Nhớ mật khẩu")
+        const savedEmail = localStorage.getItem('userEmail');
+        const rememberMe = localStorage.getItem('rememberMe');
+        
+        if (savedEmail && rememberMe === 'true') {
+            emailInput.value = savedEmail;
+            document.getElementById('remember').checked = true;
+        }
+    });
+    
+    // XỬ LÝ QUÊN MẬT KHẨU (Chỉ hiển thị thông báo)
+    document.querySelector('.forgot-password').addEventListener('click', function(e) {
+        e.preventDefault();
+        showAlert('Chức năng Khôi phục mật khẩu sẽ gửi link reset qua email đã đăng ký. Vui lòng kiểm tra hòm thư của bạn.', 'info');
+    });
+</script>
+</body>
+</html>

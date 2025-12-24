@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trung tâm quản trị - Dòng Chảy Lịch Sử</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Thêm Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Palatino Linotype', serif;
+            background: #f5f5f5;
+            color: #333;
+            scroll-behavior: smooth;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .admin-header {
+            position: relative;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 100%);
+            color: white;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .logo-home {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            width: 50px;
+            height: auto;
+            opacity: 0.9;
+            cursor: pointer;
+            z-index: 10;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .logo-home:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .header-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            width: 90%;
+        }
+        
+        .header-content h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.8);
+            letter-spacing: 3px;
+            font-weight: 700;
+            color: #ffd700;
+        }
+        
+        .header-content p {
+            font-size: 1.2em;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.8);
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        /* User Menu */
+        .user-menu-container {
+            position: absolute;
+            right: 30px;
+            top: 30px;
+            z-index: 1000;
+        }
+
+        .admin-user-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid #ffd700;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .admin-user-btn:hover {
+            background: #ffd700;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(255,215,0,0.4);
+        }
+
+        .admin-badge {
+            background: #ff3333;
+            color: white;
+            font-size: 0.7em;
+            padding: 2px 8px;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: rgba(42, 42, 42, 0.95);
+            backdrop-filter: blur(10px);
+            min-width: 200px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+            z-index: 1001;
+            border: 1px solid rgba(201, 178, 110, 0.3);
+        }
+
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            color: #f8f8f8;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dropdown-menu a:hover {
+            background: rgba(201, 178, 110, 0.2);
+            color: #d4c08a;
+        }
+
+        .dropdown-menu a:last-child {
+            border-bottom: none;
+            color: #ff6b6b;
+        }
+
+        .dropdown-menu a:last-child:hover {
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        /* Navigation */
+        .admin-nav {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: -20px;
+            z-index: 100;
+            position: relative;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .admin-nav ul {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            list-style: none;
+        }
+
+        .admin-nav a {
+            color: #333;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+        .admin-nav a:hover {
+            background: #5d5d5c;
+            color: white;
+            transform: translateY(-2px);
+            border-color: #5d5d5c;
+        }
+
+        .admin-nav a.active {
+            background: #2F2F2F;
+            color: white;
+            border-color: #2F2F2F;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 5px solid #ffd700;
+        }
+
+        .welcome-section h2 {
+            color: #2F2F2F;
+            margin-bottom: 10px;
+            font-size: 1.8em;
+        }
+
+        .welcome-section p {
+            color: #555;
+            font-size: 1.1em;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border-top: 4px solid;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .stat-card:nth-child(1) { border-color: #3498db; }
+        .stat-card:nth-child(2) { border-color: #2ecc71; }
+        .stat-card:nth-child(3) { border-color: #e74c3c; }
+        .stat-card:nth-child(4) { border-color: #f39c12; }
+
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+            color: inherit;
+        }
+
+        .stat-card:nth-child(1) .stat-icon { color: #3498db; }
+        .stat-card:nth-child(2) .stat-icon { color: #2ecc71; }
+        .stat-card:nth-child(3) .stat-icon { color: #e74c3c; }
+        .stat-card:nth-child(4) .stat-icon { color: #f39c12; }
+
+        .stat-number {
+            font-size: 40px;
+            font-weight: 800;
+            color: #2F2F2F;
+            margin: 10px 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .stat-label {
+            color: #555;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Charts Container */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            transform: translateY(-5px);
+        }
+
+        .chart-title {
+            color: #2F2F2F;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Users Table Section (Hiển thị khi click vào Người dùng) */
+        .users-table-section {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .users-table-section.active {
+            display: block;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f1f1;
+        }
+
+        .section-header h3 {
+            color: #2F2F2F;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            width: 250px;
+            font-size: 0.95em;
+        }
+
+        .search-box button {
+            background: #5d5d5c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .search-box button:hover {
+            background: #a9bc31;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .users-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #2F2F2F;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .users-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .users-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .role-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .role-admin {
+            background: #ff3333;
+            color: white;
+        }
+
+        .role-user {
+            background: #3498db;
+            color: white;
+        }
+
+        .role-student {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit, .btn-delete, .btn-block {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.85em;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-block {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+
+        .btn-block:hover {
+            background: #d35400;
+        }
+
+        .table-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination-btn {
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: #e9ecef;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Recent Activities */
+        .recent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .recent-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f1f1f1;
+        }
+
+        .card-title h3 {
+            color: #333;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .card-title a:hover {
+            text-decoration: underline;
+        }
+
+        .list-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .list-item:hover {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            flex-shrink: 0;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .item-content {
+            flex-grow: 1;
+        }
+
+        .item-title {
+            font-weight: 700;
+            color: #2F2F2F;
+            margin-bottom: 5px;
+        }
+
+        .item-subtitle {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Time Filter */
+        .time-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .time-btn {
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .time-btn.active {
+            background: #5d5d5c;
+            color: white;
+            border-color: #5d5d5c;
+        }
+
+        .time-btn:hover {
+            background: #e9ecef;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #95a5a6;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+            color: #ffd700;
+        }
+        
+        .empty-state p {
+            color: #666;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            width: 100%;
+            background: #555555;
+            min-height: 100px;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin-top: 50px;
+        }
+
+        .waves {
+            position: absolute;
+            top: -100px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            overflow: hidden;
+        }
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="%23555555" d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z"/></svg>');
+            background-size: 1000px 100px;
+            transform: scaleY(-1);
+        }
+        .wave#wave1 { 
+            z-index: 1000; 
+            opacity: 1; 
+            bottom: 0; 
+            animation: animateWave 4s linear infinite; 
+        }
+        .wave#wave2 { 
+            z-index: 999; 
+            opacity: 0.5; 
+            bottom: 10px; 
+            animation: animateWave_02 4s linear infinite; 
+        }
+        .wave#wave3 { 
+            z-index: 1000; 
+            opacity: 0.2; 
+            bottom: 15px; 
+            animation: animateWave 3s linear infinite; 
+        }
+        .wave#wave4 { 
+            z-index: 999; 
+            opacity: 0.7; 
+            bottom: 20px; 
+            animation: animateWave_02 3s linear infinite; 
+        }
+        @keyframes animateWave { 
+            0% { background-position-x: 1000px; } 
+            100% { background-position-x: 0px; } 
+        }
+        @keyframes animateWave_02 { 
+            0% { background-position-x: 0px; } 
+            100% { background-position-x: 1000px; } 
+        }
+        .social_icon, .menu { 
+            position: relative; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            margin: 10px 0; 
+            flex-wrap: wrap;
+            z-index: 1;
+            padding: 0; 
+        }
+        .social_icon li, .menu li { 
+            list-style: none; 
+        }
+        .social_icon li a { 
+            font-size: 2em; 
+            color: #fff; 
+            margin: 0 10px; 
+            display: inline-block; 
+            transition: 0.5s; 
+        }
+        .social_icon li a:hover { 
+            transform: translateY(-10px); 
+        }
+        .menu li a { 
+            font-size: 1.2em; 
+            color: #fff; 
+            margin: 0 10px; 
+            display: inline-block; 
+            text-decoration: none; 
+            opacity: 0.75; 
+        }
+        .menu li a:hover { 
+            opacity: 1; 
+        }
+        footer p { 
+            color: #fff; 
+            text-align: center; 
+            margin-top: 15px; 
+            margin-bottom: 10px; 
+            font-size: 1.1em; 
+            z-index: 1; 
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .admin-header {
+                height: 150px;
+            }
+            
+            .header-content h1 {
+                font-size: 1.8em;
+            }
+            
+            .header-content p {
+                font-size: 1em;
+            }
+            
+            .user-menu-container {
+                right: 15px;
+                top: 15px;
+            }
+            
+            .admin-user-btn {
+                padding: 8px 15px;
+                font-size: 0.9em;
+            }
+            
+            .admin-nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .admin-nav a {
+                width: 90%;
+                text-align: center;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-card {
+                padding: 20px;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+            
+            .recent-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-header {
+                height: 120px;
+            }
+            
+            .header-content h1 {
+                font-size: 1.5em;
+            }
+            
+            .logo-home {
+                width: 40px;
+                top: 15px;
+                left: 15px;
+            }
+            
+            .main-container {
+                padding: 0 15px;
+            }
+            
+            .welcome-section {
+                padding: 20px;
+            }
+            
+            .stat-card, .recent-card, .users-table-section {
+                padding: 20px;
+            }
+            
+            .chart-container {
+                height: 200px;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .users-table th, .users-table td {
+                padding: 10px 5px;
+                font-size: 0.85em;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card, .recent-card, .chart-card, .users-table-section {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="admin-header">
+        <a href="index.html">
+            <img src="logo.png" class="logo-home" alt="Trang chủ">
+        </a>
+        
+        <!-- User Menu -->
+        <div class="user-menu-container">
+            <button class="admin-user-btn" id="userMenuBtn">
+                <i class="fas fa-user-shield"></i>
+                <span id="adminName">Admin User</span>
+                <span class="admin-badge">ADMIN</span>
+                <i class="fas fa-caret-down"></i>
+            </button>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="index.html">
+                    <i class="fas fa-home"></i> Về trang chủ
+                </a>
+                <a href="#" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                </a>
+            </div>
+        </div>
+
+        <div class="header-content">
+            <h1>TRUNG TÂM QUẢN TRỊ</h1>
+            <p>Hệ thống "Dòng Chảy Lịch Sử Việt Nam"</p>
+        </div>
+    </header>
+
+    <!-- Admin Navigation -->
+    <nav class="admin-nav">
+        <ul>
+            <li><a href="admin.html" class="active" data-section="dashboard">Dashboard</a></li>
+            <li><a href="#" data-section="users">Người dùng</a></li>
+            <li><a href="khampha.html">Tỉnh thành</a></li>
+            <li><a href="tailieu.html">Tài liệu</a></li>
+            <li><a href="admin_exams.html">Đề thi</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Dashboard Section (mặc định hiển thị) -->
+        <div id="dashboard-section">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <h2>Chào mừng quay trở lại, <span style="color: #e74c3c;" id="displayName">Admin User</span>!</h2>
+                <p>Quản lý và theo dõi hệ thống "Dòng Chảy Lịch Sử" - <span id="currentDate">11/12/2025</span></p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Người dùng hệ thống</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-map-marked-alt"></i></div>
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Tỉnh thành</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-book"></i></div>
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Tài liệu học tập</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Bộ đề thi</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <i class="fas fa-chart-line"></i> Người dùng đăng ký
+                    </div>
+                    <div class="time-filter" id="userTimeFilter">
+                        <button class="time-btn active" data-days="7">7 ngày</button>
+                        <button class="time-btn" data-days="30">30 ngày</button>
+                        <button class="time-btn" data-days="90">90 ngày</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="userChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <i class="fas fa-book"></i> Tài liệu tải lên
+                    </div>
+                    <div class="time-filter" id="docTimeFilter">
+                        <button class="time-btn active" data-days="7">7 ngày</button>
+                        <button class="time-btn" data-days="30">30 ngày</button>
+                        <button class="time-btn" data-days="90">90 ngày</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="documentChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <i class="fas fa-chart-pie"></i> Phân loại tài liệu
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <i class="fas fa-user-tag"></i> Phân bố người dùng
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="roleChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="recent-grid">
+                <div class="recent-card">
+                    <div class="card-title">
+                        <h3><i class="fas fa-user-clock"></i> Người dùng mới nhất</h3>
+                        <a href="#" data-section="users">Xem tất cả →</a>
+                    </div>
+                    <div id="recentUsersList">
+                        <div class="empty-state">
+                            <i class="fas fa-user-clock"></i>
+                            <p>Đang tải dữ liệu...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-card">
+                    <div class="card-title">
+                        <h3><i class="fas fa-book-medical"></i> Tài liệu mới nhất</h3>
+                        <a href="tailieu.html">Xem tất cả →</a>
+                    </div>
+                    <div id="recentDocumentsList">
+                        <div class="empty-state">
+                            <i class="fas fa-book"></i>
+                            <p>Đang tải dữ liệu...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-card">
+                    <div class="card-title">
+                        <h3><i class="fas fa-map-marked-alt"></i> Tỉnh thành có dữ liệu</h3>
+                        <a href="khampha.html">Xem tất cả →</a>
+                    </div>
+                    <div id="provincesList">
+                        <div class="empty-state">
+                            <i class="fas fa-map"></i>
+                            <p>Đang tải dữ liệu...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Table Section (ẩn mặc định) -->
+        <div id="users-section" class="users-table-section">
+            <div class="section-header">
+                <h3><i class="fas fa-users"></i> Quản lý người dùng</h3>
+                <div class="search-box">
+                    <input type="text" id="searchUser" placeholder="Tìm kiếm theo tên, email...">
+                    <button id="searchBtn"><i class="fas fa-search"></i> Tìm kiếm</button>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Thông tin người dùng</th>
+                            <th>Vai trò</th>
+                            <th>Ngày đăng ký</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr>
+                            <td colspan="5" style="text-align: center;">
+                                <div class="empty-state">
+                                    <i class="fas fa-users"></i>
+                                    <p>Đang tải dữ liệu người dùng...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="table-pagination">
+                <button class="pagination-btn" id="prevPage" disabled>
+                    <i class="fas fa-chevron-left"></i> Trước
+                </button>
+                <span class="pagination-info" id="pageInfo">Trang 1 / 1</span>
+                <button class="pagination-btn" id="nextPage" disabled>
+                    Sau <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="waves">
+            <div class="wave" id="wave1"></div>
+            <div class="wave" id="wave2"></div>
+            <div class="wave" id="wave3"></div>
+            <div class="wave" id="wave4"></div>
+        </div>
+
+        <ul class="social_icon">
+            <li><a href="https://www.facebook.com/tttnhj">
+                <i class="fab fa-facebook-f"></i>
+            </a></li>
+            <li><a href="https://www.instagram.com/wopt.hdsuwdk?igsh=MWV0Y2hra3B1dGZ5dQ%3D%3D&utm_source=qr">
+                <i class="fab fa-instagram"></i>
+            </a></li>
+        </ul>
+
+        <ul class="menu">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="admin.html">Quản trị</a></li>
+            <li><a href="#">Liên hệ</a></li>
+        </ul>
+        
+        <p>©2025 | Bản quyền thuộc về TechTrek | <span id="currentTime">14:30:25</span> | <span id="onlineUsers">0</span> người online</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // API Configuration
+        const API_URL = 'admin_stats.php';
+        let charts = {};
+        let currentSection = 'dashboard';
+        let usersData = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        
+        // Khởi tạo biểu đồ
+        function initializeCharts() {
+            const colors = [
+                '#3498db', '#2ecc71', '#e74c3c', '#f39c12',
+                '#9b59b6', '#1abc9c', '#ffd700', '#95a5a6'
+            ];
+            
+            // Biểu đồ người dùng (line)
+            charts.userChart = new Chart(
+                document.getElementById('userChart').getContext('2d'),
+                {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Người dùng đăng ký',
+                            data: [],
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            borderColor: '#3498db',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+            
+            // Biểu đồ tài liệu (line)
+            charts.documentChart = new Chart(
+                document.getElementById('documentChart').getContext('2d'),
+                {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Tài liệu tải lên',
+                            data: [],
+                            backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                            borderColor: '#2ecc71',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+            
+            // Biểu đồ phân loại (pie)
+            charts.categoryChart = new Chart(
+                document.getElementById('categoryChart').getContext('2d'),
+                {
+                    type: 'pie',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            data: [],
+                            backgroundColor: colors,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    boxWidth: 12,
+                                    padding: 15
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+            
+            // Biểu đồ vai trò (doughnut)
+            charts.roleChart = new Chart(
+                document.getElementById('roleChart').getContext('2d'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            data: [],
+                            backgroundColor: colors,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    boxWidth: 12,
+                                    padding: 15
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+        }
+        
+        // Hàm lấy dữ liệu từ API
+        async function fetchData(endpoint) {
+            try {
+                const response = await fetch(`${API_URL}?action=${endpoint}`);
+                if (!response.ok) throw new Error('Network response was not ok');
+                return await response.json();
+            } catch (error) {
+                console.error(`Error fetching ${endpoint}:`, error);
+                throw error;
+            }
+        }
+        
+        // Cập nhật dữ liệu dashboard
+        async function updateDashboard() {
+            try {
+                const data = await fetchData('dashboard');
+                updateStatsCards(data);
+                updateCharts(data);
+                updateRecentLists(data);
+                updateOnlineUsers(data.users || 0);
+                
+            } catch (error) {
+                console.error('Error updating dashboard:', error);
+                fallbackToStaticData();
+            }
+        }
+        
+        // Cập nhật thống kê card
+        function updateStatsCards(data) {
+            const stats = [
+                { element: document.querySelector('.stat-card:nth-child(1) .stat-number'), value: data.users || 0 },
+                { element: document.querySelector('.stat-card:nth-child(2) .stat-number'), value: data.provinces || 0 },
+                { element: document.querySelector('.stat-card:nth-child(3) .stat-number'), value: data.documents || 0 },
+                { element: document.querySelector('.stat-card:nth-child(4) .stat-number'), value: data.exams || 0 }
+            ];
+            
+            stats.forEach(stat => {
+                if (stat.element) {
+                    animateCount(stat.element, stat.value);
+                }
+            });
+        }
+        
+        // Hiệu ứng đếm số
+        function animateCount(element, finalValue) {
+            const current = parseInt(element.textContent.replace(/,/g, '')) || 0;
+            const duration = 1000;
+            const step = 20;
+            const increment = (finalValue - current) / (duration / step);
+            let currentValue = current;
+            
+            const timer = setInterval(() => {
+                currentValue += increment;
+                if ((increment > 0 && currentValue >= finalValue) || 
+                    (increment < 0 && currentValue <= finalValue)) {
+                    element.textContent = finalValue.toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.round(currentValue).toLocaleString();
+                }
+            }, step);
+        }
+        
+        // Cập nhật biểu đồ
+        function updateCharts(data) {
+            // Cập nhật biểu đồ phân loại tài liệu
+            if (data.document_stats && charts.categoryChart) {
+                const categories = data.document_stats.map(item => item.category);
+                const counts = data.document_stats.map(item => item.count);
+                
+                charts.categoryChart.data.labels = categories;
+                charts.categoryChart.data.datasets[0].data = counts;
+                charts.categoryChart.update();
+            }
+            
+            // Cập nhật biểu đồ vai trò
+            if (data.user_role_stats && charts.roleChart) {
+                const roles = data.user_role_stats.map(item => {
+                    if (item.role === 'admin') return 'Quản trị viên';
+                    if (item.role === 'student') return 'Học viên';
+                    if (item.role === 'user') return 'Người dùng';
+                    return item.role;
+                });
+                const counts = data.user_role_stats.map(item => item.count);
+                
+                charts.roleChart.data.labels = roles;
+                charts.roleChart.data.datasets[0].data = counts;
+                charts.roleChart.update();
+            }
+            
+            // Load timeline data
+            loadTimelineData('userChart', 'users_timeline', 7);
+            loadTimelineData('documentChart', 'documents_timeline', 7);
+        }
+        
+        // Load dữ liệu timeline
+        async function loadTimelineData(chartId, endpoint, days) {
+            try {
+                const data = await fetchData(endpoint);
+                updateTimelineChart(chartId, data, days);
+            } catch (error) {
+                console.error(`Error loading ${endpoint} timeline:`, error);
+            }
+        }
+        
+        // Cập nhật biểu đồ timeline
+        function updateTimelineChart(chartId, data, days) {
+            const chart = charts[chartId];
+            if (!chart || !data || data.error) return;
+            
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - days);
+            
+            const filtered = data.filter(item => {
+                const itemDate = new Date(item.date);
+                return itemDate >= cutoffDate;
+            }).sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            if (filtered.length === 0) {
+                chart.data.labels = ['Không có dữ liệu'];
+                chart.data.datasets[0].data = [0];
+                chart.update();
+                return;
+            }
+            
+            const labels = filtered.map(item => {
+                const date = new Date(item.date);
+                return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+            });
+            
+            const chartData = filtered.map(item => item.count);
+            
+            chart.data.labels = labels;
+            chart.data.datasets[0].data = chartData;
+            chart.update();
+        }
+        
+        // Cập nhật danh sách
+        function updateRecentLists(data) {
+            // Người dùng mới nhất
+            if (data.recent_users && data.recent_users.length > 0) {
+                const container = document.getElementById('recentUsersList');
+                container.innerHTML = '';
+                
+                data.recent_users.forEach(user => {
+                    const date = new Date(user.created_at).toLocaleDateString('vi-VN');
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `
+                        <div class="item-icon"><i class="fas fa-user"></i></div>
+                        <div class="item-content">
+                            <div class="item-title">${user.full_name || user.username}</div>
+                            <div class="item-subtitle">${user.email} • ${date}</div>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+            } else {
+                document.getElementById('recentUsersList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <p>Chưa có người dùng mới</p>
+                    </div>
+                `;
+            }
+            
+            // Tài liệu mới nhất
+            if (data.recent_documents && data.recent_documents.length > 0) {
+                const container = document.getElementById('recentDocumentsList');
+                container.innerHTML = '';
+                
+                data.recent_documents.forEach(doc => {
+                    const date = new Date(doc.created_at).toLocaleDateString('vi-VN');
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `
+                        <div class="item-icon"><i class="fas fa-file-alt"></i></div>
+                        <div class="item-content">
+                            <div class="item-title">${doc.title}</div>
+                            <div class="item-subtitle">${doc.category} • ${date}</div>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+            } else {
+                document.getElementById('recentDocumentsList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-file-alt"></i>
+                        <p>Chưa có tài liệu mới</p>
+                    </div>
+                `;
+            }
+            
+            // Danh sách tỉnh thành
+            if (data.provinces_list && data.provinces_list.length > 0) {
+                const container = document.getElementById('provincesList');
+                container.innerHTML = '';
+                
+                data.provinces_list.forEach(province => {
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `
+                        <div class="item-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div class="item-content">
+                            <div class="item-title">${province.name}</div>
+                            <div class="item-subtitle">${province.sections || 0} bài viết</div>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+        }
+        
+        // Cập nhật số người online
+        function updateOnlineUsers(totalUsers) {
+            const element = document.getElementById('onlineUsers');
+            if (!element) return;
+            
+            const minPercent = 0.05;
+            const maxPercent = 0.15;
+            const percent = minPercent + Math.random() * (maxPercent - minPercent);
+            const onlineCount = Math.max(1, Math.floor(totalUsers * percent));
+            
+            animateCount(element, onlineCount);
+        }
+        
+        // Fallback data khi API lỗi
+        function fallbackToStaticData() {
+            const staticData = {
+                users: 6,
+                provinces: 3,
+                documents: 20,
+                exams: 3,
+                recent_users: [
+                    {
+                        username: 'tttn',
+                        email: 'tranthithaonhi2510@gmail.com',
+                        full_name: 'Trần Thị Thảo Nhi',
+                        created_at: '2025-12-08 07:52:37'
+                    },
+                    {
+                        username: 'admin1',
+                        email: 'admin1@system.com',
+                        full_name: 'Quản trị viên 1',
+                        created_at: '2025-12-08 06:50:26'
+                    },
+                    {
+                        username: 'student02',
+                        email: 'hv2@gmail.com',
+                        full_name: 'Trần Thị B',
+                        created_at: '2025-11-30 09:40:14'
+                    }
+                ],
+                recent_documents: [
+                    {
+                        title: 'Video: Tác phẩm "Lời kêu gọi toàn quốc kháng chiến"',
+                        category: 'Video',
+                        created_at: '2025-12-05 05:50:00'
+                    },
+                    {
+                        title: 'Video: Sự ra đời của Đảng Cộng sản Việt Nam',
+                        category: 'Video',
+                        created_at: '2025-12-03 09:30:00'
+                    },
+                    {
+                        title: 'Video: Khởi nghĩa Hai Bà Trưng (Năm 40 SCN)',
+                        category: 'Video',
+                        created_at: '2025-10-15 03:00:00'
+                    }
+                ],
+                document_stats: [
+                    { category: 'Video', count: 11 },
+                    { category: 'PDF', count: 9 }
+                ],
+                user_role_stats: [
+                    { role: 'admin', count: 3 },
+                    { role: 'student', count: 2 },
+                    { role: 'user', count: 1 }
+                ],
+                provinces_list: [
+                    { name: 'Đà Nẵng', sections: 31 },
+                    { name: 'Hà Nội', sections: 5 },
+                    { name: 'Hồ Chí Minh', sections: 0 }
+                ]
+            };
+            
+            updateStatsCards(staticData);
+            updateCharts(staticData);
+            updateRecentLists(staticData);
+            updateOnlineUsers(staticData.users);
+        }
+        
+        // Cập nhật ngày giờ
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Ngày
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const dateElement = document.getElementById('currentDate');
+            if (dateElement) dateElement.textContent = `${day}/${month}/${year}`;
+            
+            // Giờ
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const timeElement = document.getElementById('currentTime');
+            if (timeElement) timeElement.textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        
+        // Xử lý time filter
+        function setupTimeFilters() {
+            // User chart filter
+            const userFilter = document.getElementById('userTimeFilter');
+            if (userFilter) {
+                userFilter.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('time-btn')) {
+                        userFilter.querySelectorAll('.time-btn').forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        e.target.classList.add('active');
+                        
+                        const days = parseInt(e.target.dataset.days);
+                        loadTimelineData('userChart', 'users_timeline', days);
+                    }
+                });
+            }
+            
+            // Document chart filter
+            const docFilter = document.getElementById('docTimeFilter');
+            if (docFilter) {
+                docFilter.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('time-btn')) {
+                        docFilter.querySelectorAll('.time-btn').forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        e.target.classList.add('active');
+                        
+                        const days = parseInt(e.target.dataset.days);
+                        loadTimelineData('documentChart', 'documents_timeline', days);
+                    }
+                });
+            }
+        }
+        
+        // Chuyển đổi giữa các section
+        function switchSection(section) {
+            // Ẩn tất cả các section
+            document.getElementById('dashboard-section').style.display = 'none';
+            document.getElementById('users-section').classList.remove('active');
+            
+            // Xóa active class từ tất cả navigation links
+            document.querySelectorAll('.admin-nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Hiển thị section được chọn
+            if (section === 'dashboard') {
+                document.getElementById('dashboard-section').style.display = 'block';
+                document.querySelector('.admin-nav a[data-section="dashboard"]').classList.add('active');
+            } else if (section === 'users') {
+                document.getElementById('users-section').classList.add('active');
+                document.querySelector('.admin-nav a[data-section="users"]').classList.add('active');
+                loadUsersData();
+            }
+            
+            currentSection = section;
+        }
+        
+        // Tải dữ liệu người dùng
+        async function loadUsersData() {
+            try {
+                const data = await fetchData('all_users');
+                usersData = data;
+                currentPage = 1;
+                renderUsersTable();
+            } catch (error) {
+                console.error('Error loading users data:', error);
+                // Fallback data
+                usersData = [
+                    {
+                        id: 1,
+                        username: 'tttn',
+                        email: 'tranthithaonhi2510@gmail.com',
+                        full_name: 'Trần Thị Thảo Nhi',
+                        role: 'admin',
+                        created_at: '2025-12-08 07:52:37',
+                        status: 'active'
+                    },
+                    {
+                        id: 2,
+                        username: 'admin1',
+                        email: 'admin1@system.com',
+                        full_name: 'Quản trị viên 1',
+                        role: 'admin',
+                        created_at: '2025-12-08 06:50:26',
+                        status: 'active'
+                    },
+                    {
+                        id: 3,
+                        username: 'student02',
+                        email: 'hv2@gmail.com',
+                        full_name: 'Trần Thị B',
+                        role: 'student',
+                        created_at: '2025-11-30 09:40:14',
+                        status: 'active'
+                    },
+                    {
+                        id: 4,
+                        username: 'student01',
+                        email: 'hv1@gmail.com',
+                        full_name: 'Nguyễn Văn A',
+                        role: 'student',
+                        created_at: '2025-11-29 08:30:00',
+                        status: 'active'
+                    },
+                    {
+                        id: 5,
+                        username: 'user01',
+                        email: 'user1@gmail.com',
+                        full_name: 'Lê Thị C',
+                        role: 'user',
+                        created_at: '2025-11-28 10:15:00',
+                        status: 'active'
+                    }
+                ];
+                renderUsersTable();
+            }
+        }
+        
+        // Render bảng người dùng
+        function renderUsersTable(filteredData = null) {
+            const data = filteredData || usersData;
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageData = data.slice(startIndex, endIndex);
+            const totalPages = Math.ceil(data.length / itemsPerPage);
+            
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            
+            if (pageData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center;">
+                            <div class="empty-state">
+                                <i class="fas fa-users"></i>
+                                <p>Không tìm thấy người dùng nào</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                pageData.forEach(user => {
+                    const row = document.createElement('tr');
+                    const initials = user.full_name ? 
+                        user.full_name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) : 
+                        user.username.substring(0, 2).toUpperCase();
+                    
+                    const date = new Date(user.created_at).toLocaleDateString('vi-VN');
+                    
+                    let roleText = 'Người dùng';
+                    let roleClass = 'role-user';
+                    if (user.role === 'admin') {
+                        roleText = 'Quản trị viên';
+                        roleClass = 'role-admin';
+                    } else if (user.role === 'student') {
+                        roleText = 'Học viên';
+                        roleClass = 'role-student';
+                    }
+                    
+                    row.innerHTML = `
+                        <td>
+                            <div class="user-info">
+                                <div class="user-avatar">${initials}</div>
+                                <div>
+                                    <div style="font-weight: 600;">${user.full_name || user.username}</div>
+                                    <div style="font-size: 0.9em; color: #666;">${user.email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="role-badge ${roleClass}">${roleText}</span></td>
+                        <td>${date}</td>
+                        <td>
+                            <span style="color: ${user.status === 'active' ? '#2ecc71' : '#e74c3c'}; font-weight: 600;">
+                                ${user.status === 'active' ? 'Hoạt động' : 'Bị khoá'}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-edit" onclick="editUser(${user.id})">
+                                    <i class="fas fa-edit"></i> Sửa
+                                </button>
+                                <button class="btn-block" onclick="toggleBlockUser(${user.id}, '${user.status}')">
+                                    <i class="fas fa-${user.status === 'active' ? 'lock' : 'unlock'}"></i> ${user.status === 'active' ? 'Khoá' : 'Mở'}
+                                </button>
+                                <button class="btn-delete" onclick="deleteUser(${user.id})">
+                                    <i class="fas fa-trash"></i> Xoá
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            
+            // Cập nhật phân trang
+            document.getElementById('pageInfo').textContent = `Trang ${currentPage} / ${totalPages}`;
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages || totalPages === 0;
+        }
+        
+        // Tìm kiếm người dùng
+        function searchUsers() {
+            const searchTerm = document.getElementById('searchUser').value.toLowerCase();
+            if (!searchTerm) {
+                currentPage = 1;
+                renderUsersTable();
+                return;
+            }
+            
+            const filteredData = usersData.filter(user => 
+                (user.username && user.username.toLowerCase().includes(searchTerm)) ||
+                (user.email && user.email.toLowerCase().includes(searchTerm)) ||
+                (user.full_name && user.full_name.toLowerCase().includes(searchTerm))
+            );
+            
+            currentPage = 1;
+            renderUsersTable(filteredData);
+        }
+        
+        // Xử lý phân trang
+        function setupPagination() {
+            document.getElementById('prevPage').addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderUsersTable();
+                }
+            });
+            
+            document.getElementById('nextPage').addEventListener('click', () => {
+                const totalPages = Math.ceil(usersData.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderUsersTable();
+                }
+            });
+        }
+        
+        // Các hàm xử lý người dùng (placeholder)
+        function editUser(userId) {
+            alert(`Sửa thông tin người dùng ID: ${userId}\nChức năng đang phát triển...`);
+        }
+        
+        function toggleBlockUser(userId, currentStatus) {
+            const action = currentStatus === 'active' ? 'khoá' : 'mở khoá';
+            if (confirm(`Bạn có chắc chắn muốn ${action} người dùng này?`)) {
+                alert(`Đã ${action} người dùng ID: ${userId}\nChức năng đang phát triển...`);
+                // Ở đây sẽ gọi API để cập nhật trạng thái
+            }
+        }
+        
+        function deleteUser(userId) {
+            if (confirm('Bạn có chắc chắn muốn xoá người dùng này?')) {
+                alert(`Đã xoá người dùng ID: ${userId}\nChức năng đang phát triển...`);
+                // Ở đây sẽ gọi API để xoá người dùng
+            }
+        }
+        
+        // Xử lý dropdown menu
+        document.addEventListener('DOMContentLoaded', function() {
+            const userMenuBtn = document.getElementById('userMenuBtn');
+            const dropdownMenu = document.getElementById('dropdownMenu');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            if (userMenuBtn) {
+                userMenuBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('show');
+                });
+            }
+            
+            // Đóng dropdown khi click bên ngoài
+            document.addEventListener('click', function(e) {
+                if (dropdownMenu && !userMenuBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                    dropdownMenu.classList.remove('show');
+                }
+            });
+            
+            // Xử lý đăng xuất
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                        localStorage.removeItem('isLoggedIn');
+                        localStorage.removeItem('userRole');
+                        localStorage.removeItem('userName');
+                        localStorage.removeItem('fullName');
+                        window.location.href = 'dangnhap.html';
+                    }
+                });
+            }
+            
+            // Kiểm tra đăng nhập
+            function checkAdminLogin() {
+                const isLoggedIn = localStorage.getItem('isLoggedIn');
+                const userRole = localStorage.getItem('userRole');
+                
+                if (isLoggedIn !== 'true' || userRole !== 'admin') {
+                    alert('Vui lòng đăng nhập với tài khoản admin để truy cập trang này!');
+                    window.location.href = 'dangnhap.html';
+                    return;
+                }
+                
+                // Hiển thị tên người dùng
+                const displayName = localStorage.getItem('fullName') || localStorage.getItem('userName') || 'Admin User';
+                const adminNameElement = document.getElementById('adminName');
+                const displayNameElement = document.getElementById('displayName');
+                if (adminNameElement) adminNameElement.textContent = displayName;
+                if (displayNameElement) displayNameElement.textContent = displayName;
+            }
+            
+            // Xử lý navigation
+            document.querySelectorAll('.admin-nav a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.dataset.section;
+                    
+                    // Nếu không có data-section (liên kết bên ngoài), chuyển hướng bình thường
+                    if (!section) {
+                        window.location.href = this.getAttribute('href');
+                        return;
+                    }
+                    
+                    switchSection(section);
+                });
+            });
+            
+            // Xử lý tìm kiếm
+            document.getElementById('searchBtn').addEventListener('click', searchUsers);
+            document.getElementById('searchUser').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchUsers();
+                }
+            });
+            
+            // Khởi chạy các hàm
+            checkAdminLogin();
+            initializeCharts();
+            setupTimeFilters();
+            setupPagination();
+            updateDashboard();
+            updateDateTime();
+            
+            // Cập nhật thời gian mỗi giây
+            setInterval(updateDateTime, 1000);
+            
+            // Cập nhật dashboard mỗi 5 phút
+            setInterval(updateDashboard, 300000);
+            
+            // Cập nhật người online mỗi 30 giây
+            setInterval(() => {
+                const totalUsers = parseInt(document.querySelector('.stat-card:nth-child(1) .stat-number').textContent.replace(/,/g, '')) || 6;
+                updateOnlineUsers(totalUsers);
+            }, 30000);
+        });
+    </script>
+    <script>
+ // ============ LOAD TIMELINE FROM DATABASE ============
+async function loadTimelineContent() {
+    try {
+        // 1. Lấy dữ liệu từ database
+        const response = await fetch('api/get-timeline.php');
+        const timelineData = await response.json();
+        
+        // 2. Cập nhật nội dung trên trang
+        timelineData.forEach(item => {
+            // Cập nhật nội dung chính
+            const mainItem = document.getElementById(item.section_id);
+            if (mainItem) {
+                const contentDiv = mainItem.querySelector('.inner div');
+                if (contentDiv) {
+                    contentDiv.innerHTML = item.content;
+                }
+                
+                // Cập nhật tiêu đề
+                const titleLink = mainItem.querySelector('.item-title a');
+                if (titleLink) {
+                    titleLink.innerHTML = item.title + ' <span class="icon-share-alt text-success">⮕</span>';
+                }
+            }
+            
+            // Cập nhật menu trên cùng
+            const menuLink = document.querySelector(`.dates-scroll a[href="#${item.section_id}"]`);
+            if (menuLink) {
+                menuLink.textContent = item.title;
+            }
+            
+            // Cập nhật sidebar
+            const sidebarLink = document.querySelector(`.sidebar a[onclick*="${item.section_id}"]`);
+            if (sidebarLink) {
+                sidebarLink.textContent = item.title + ' (' + item.section_id + ')';
+            }
+        });
+        
+        // 3. Kiểm tra nếu là admin thì hiện nút Edit
+        checkIfAdmin();
+        
+    } catch (error) {
+        console.log('Không thể load timeline từ database');
+    }
+}
+
+// ============ CHECK IF USER IS ADMIN ============
+async function checkIfAdmin() {
+    try {
+        const response = await fetch('api/check-admin.php');
+        const data = await response.json();
+        
+        if (data.isAdmin) {
+            // Thêm nút Edit vào header
+            const nav = document.querySelector('nav');
+            if (nav) {
+                const editBtn = document.createElement('a');
+                editBtn.href = 'timeline-edit.php';
+                editBtn.innerHTML = '<i class="fas fa-edit"></i> Edit Timeline';
+                editBtn.style.cssText = `
+                    color: #ffd700;
+                    background: rgba(255,215,0,0.1);
+                    padding: 8px 15px;
+                    border-radius: 5px;
+                    margin-left: 10px;
+                    text-decoration: none;
+                    font-weight: bold;
+                `;
+                editBtn.onmouseover = function() {
+                    this.style.background = 'rgba(255,215,0,0.3)';
+                };
+                editBtn.onmouseout = function() {
+                    this.style.background = 'rgba(255,215,0,0.1)';
+                };
+                
+                // Thêm vào trước user profile container
+                const profileContainer = document.querySelector('.user-profile-container');
+                if (profileContainer) {
+                    nav.insertBefore(editBtn, profileContainer);
+                } else {
+                    nav.appendChild(editBtn);
+                }
+            }
+            
+            // Thêm nút floating
+            const floatingBtn = document.createElement('a');
+            floatingBtn.href = 'timeline-edit.php';
+            floatingBtn.innerHTML = '✏️ EDIT';
+            floatingBtn.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                right: 30px;
+                background: #e74c3c;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 50px;
+                text-decoration: none;
+                font-weight: bold;
+                font-size: 18px;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+                z-index: 9999;
+                transition: all 0.3s;
+            `;
+            floatingBtn.onmouseover = function() {
+                this.style.transform = 'scale(1.1)';
+                this.style.background = '#c0392b';
+            };
+            floatingBtn.onmouseout = function() {
+                this.style.transform = 'scale(1)';
+                this.style.background = '#e74c3c';
+            };
+            
+            document.body.appendChild(floatingBtn);
+        }
+    } catch (error) {
+        console.log('Không thể kiểm tra admin status');
+    }
+}
+
+// ============ INITIALIZE ============
+document.addEventListener('DOMContentLoaded', function() {
+    // Chờ 1 giây để trang load xong
+    setTimeout(() => {
+        loadTimelineContent();
+    }, 1000);
+});
+</script>
+<script>
+function initUserMenu() {
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    const userMenuContainer = document.getElementById('userMenuContainer');
+
+    if (isLoggedIn !== 'true') {
+        userMenuContainer.innerHTML = `
+            <a href="dangnhap.html" class="user-btn">
+                <i class="fas fa-user-circle"></i> Đăng nhập
+            </a>
+        `;
+        return;
+    }
+
+    const displayName = localStorage.getItem('fullName') 
+                        || localStorage.getItem('userName') 
+                        || 'Người dùng';
+
+    const userRole = localStorage.getItem('userRole');
+
+    let menuItems = "";
+
+    if (userRole === "admin") {
+        menuItems = `
+            <a href="admin.html">
+                <i class="fas fa-user-shield"></i> Trang quản trị
+            </a>
+        `;
+    } else {
+        menuItems = `
+            <a href="user.html">
+                <i class="fas fa-user"></i> Trang cá nhân
+            </a>
+        `;
+    }
+
+    // Luôn thêm nút đăng xuất
+    menuItems += `
+        <a href="#" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </a>
+    `;
+
+    // Tạo HTML
+    userMenuContainer.innerHTML = `
+        <div class="user-menu-container">
+            <button class="user-btn" id="userMenuBtn">
+                <i class="fas fa-user-circle"></i> 
+                ${displayName}
+                ${userRole === "admin" ? '<span class="admin-badge">ADMIN</span>' : ""}
+                <i class="fas fa-caret-down" style="margin-left: 5px;"></i>
+            </button>
+
+            <div class="dropdown-menu" id="dropdownMenu">
+                ${menuItems}
+            </div>
+        </div>
+    `;
+
+    // Xử lý dropdown
+    const userMenuBtn = document.getElementById("userMenuBtn");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+
+    userMenuBtn.onclick = (e) => {
+        e.stopPropagation();
+        dropdownMenu.classList.toggle("show");
+    };
+
+    document.onclick = () => dropdownMenu.classList.remove("show");
+
+    // Đăng xuất
+    const logoutBtn = document.getElementById("logoutBtn");
+    logoutBtn.onclick = function (e) {
+        e.preventDefault();
+        if (confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            localStorage.clear();
+            window.location.href = "index.html";
+        }
+    };
+}
+
+document.addEventListener("DOMContentLoaded", initUserMenu);
+</script>
+
+
+</body>
+</html>
